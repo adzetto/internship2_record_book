@@ -1,0 +1,491 @@
+\documentclass[12pt,a4paper,oneside]{book}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multicol}
+\usepackage{datetime}
+\usepackage{ifthen}
+\usepackage{calc}
+\usepackage{etoolbox}
+\usepackage{fontawesome5}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{amssymb}
+
+% Page geometry for single-sided binding
+\geometry{
+    left=4cm,
+    right=2.5cm,
+    top=2cm,
+    bottom=4.5cm,
+    bindingoffset=0cm,
+    headheight=20pt,
+    footskip=3.5cm
+}
+
+% Color definitions
+\definecolor{primaryblue}{RGB}{41, 128, 185}
+\definecolor{darkgray}{RGB}{52, 73, 94}
+\definecolor{lightgray}{RGB}{236, 240, 241}
+\definecolor{approvalgreen}{RGB}{39, 174, 96}
+\definecolor{weatherblue}{RGB}{46, 204, 113}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    filecolor=primaryblue,
+    urlcolor=primaryblue,
+    citecolor=primaryblue,
+    pdftitle={Internship Diary},
+    pdfauthor={Intern},
+    pdfsubject={Daily Internship Log},
+    pdfkeywords={internship, diary, daily log},
+    bookmarksopen=true,
+    bookmarksopenlevel=2
+}
+
+% Custom fonts
+\usepackage{lmodern}
+\usepackage[scaled=0.9]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% Page headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{darkgray}{\textbf{Internship Diary}}}
+\fancyhead[R]{\textcolor{darkgray}{\textbf{\leftmark}}}
+\fancyhead[C]{\textcolor{darkgray}{\thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+% Default empty footer (will be updated by dayentry command)
+\fancyfoot[L]{}
+\fancyfoot[C]{}  
+\fancyfoot[R]{}
+
+% Chapter and section formatting
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries\color{primaryblue}}
+{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\titleformat{\section}
+{\normalfont\Large\bfseries\color{darkgray}}
+{\thesection}{1em}{}
+
+% Table of contents formatting
+\renewcommand{\cftchapfont}{\bfseries\color{primaryblue}}
+\renewcommand{\cftsecfont}{\color{darkgray}}
+\renewcommand{\cftchappagefont}{\bfseries\color{primaryblue}}
+
+% Variables to store current day's subject and date
+\newcommand{\currentsubject}{}
+\newcommand{\currentdate}{}
+
+% Commands to set subject and date
+\newcommand{\setdaysubject}[1]{\renewcommand{\currentsubject}{#1}}
+\newcommand{\setdaydate}[1]{\renewcommand{\currentdate}{#1}}
+
+% Updated footer with dynamic content
+\newcommand{\updatefooter}{%
+    \fancyfoot[L]{%
+        \begin{minipage}[b]{0.28\textwidth}
+            \scriptsize
+            \textbf{SUBJECT:} \\[0.1cm]
+            \parbox[t]{4cm}{\raggedright\footnotesize \currentsubject} \\[0.1cm]
+            \rule{4cm}{0.4pt}
+        \end{minipage}%
+    }
+    \fancyfoot[C]{%
+        \begin{minipage}[b]{0.28\textwidth}
+            \scriptsize
+            \textbf{DATE:} \\[0.1cm]
+            {\footnotesize \currentdate} \\[0.1cm]
+            \rule{3.5cm}{0.4pt}
+        \end{minipage}%
+    }
+    \fancyfoot[R]{%
+        \begin{minipage}[b]{0.44\textwidth}
+            \scriptsize
+            \textbf{AUTHORIZED ENGINEER} \\
+            \textbf{SIGNATURE \& STAMP:} \\[0.3cm]
+            \rule{5.5cm}{0.4pt} \\[0.2cm]
+            \rule{5.5cm}{0.4pt}
+        \end{minipage}%
+    }
+}
+
+% Custom commands for daily entry components
+\newcommand{\dayentry}[3]{%
+    \clearpage
+    \setdaysubject{#2}
+    \setdaydate{#3}
+    \updatefooter
+    \chapter{Day #1}
+    \label{day:#1}
+    \input{#1.tex}
+}
+
+% Weather icon commands
+\newcommand{\weathersunny}{\faIcon{sun}[regular]}
+\newcommand{\weathercloudy}{\faIcon{cloud}}
+\newcommand{\weatherrainy}{\faIcon{cloud-rain}}
+\newcommand{\weathersnowy}{\faIcon{snowflake}[regular]}
+
+% Custom environment for daily entry structure
+\newenvironment{dailyentry}[3]{%
+    \begin{center}
+        \begin{tikzpicture}
+            \fill[lightgray] (0,0) rectangle (13cm, 2cm);
+            \node[anchor=west] at (0.5cm, 1.5cm) {\Large\bfseries\color{darkgray} Date: #1};
+            \node[anchor=west] at (0.5cm, 1cm) {\large\color{weatherblue} Weather: #2};
+            \node[anchor=west] at (0.5cm, 0.5cm) {\large\color{darkgray} Temperature: #3};
+        \end{tikzpicture}
+    \end{center}
+    \vspace{1em}
+}{%
+    \vspace{2em}
+}
+
+% Work content environment
+\newenvironment{workcontent}{%
+    \begin{center}
+        {\Large\bfseries\color{primaryblue} WORK CONTENT}
+    \end{center}
+    \vspace{1em}
+    \begin{quotation}
+        \setstretch{1.3}
+        \linenumbers
+        \resetlinenumber
+}{%
+        \nolinenumbers
+    \end{quotation}
+    \vspace{2em}
+}
+
+% Approval section environment
+\newenvironment{approvalsection}{%
+    \begin{center}
+        {\Large\bfseries\color{approvalgreen} SUPERVISOR APPROVAL}
+    \end{center}
+    \vspace{1em}
+    \begin{center}
+        \begin{tabularx}{\textwidth}{|X|X|}
+            \hline
+            \rowcolor{lightgray}
+            \textbf{Supervisor Name} & \textbf{Date \& Signature} \\
+            \hline
+}{%
+            \hline
+        \end{tabularx}
+    \end{center}
+    \vspace{2em}
+}
+
+% Skills learned environment
+\newenvironment{skillslearned}{%
+    \subsection*{Skills \& Knowledge Gained}
+    \begin{itemize}
+        \setstretch{1.2}
+}{%
+    \end{itemize}
+    \vspace{1em}
+}
+
+% Challenges faced environment
+\newenvironment{challenges}{%
+    \subsection*{Challenges Faced}
+    \begin{itemize}
+        \setstretch{1.2}
+}{%
+    \end{itemize}
+    \vspace{1em}
+}
+
+% Notes environment
+\newenvironment{dailynotes}{%
+    \subsection*{Additional Notes}
+    \begin{quote}
+        \itshape
+        \setstretch{1.3}
+}{%
+    \end{quote}
+}
+
+% Title page customization
+\title{
+    \vspace{-2cm}
+    \begin{center}
+        \begin{tikzpicture}
+            \fill[primaryblue] (0,0) rectangle (14cm, 4cm);
+            \node[white] at (8cm, 2cm) {
+                \begin{tabular}{c}
+                    {\Huge\bfseries INTERNSHIP DIARY} \\[0.5cm]
+                    {\Large Daily Work Log \& Progress Report}
+                \end{tabular}
+            };
+        \end{tikzpicture}
+    \end{center}
+    \vspace{2cm}
+}
+
+\author{
+    \Large
+    \textbf{Student Name:} [TO BE FILLED] \\[0.5cm]
+    \textbf{Student ID:} [TO BE FILLED] \\[0.5cm]
+    \textbf{Company:} [TO BE FILLED] \\[0.5cm]
+    \textbf{Department:} [TO BE FILLED] \\[0.5cm]
+    \textbf{Supervisor:} [TO BE FILLED] \\[0.5cm]
+    \textbf{Duration:} [TO BE FILLED] \\[1cm]
+    \vspace{1cm}
+    \textbf{AUTHORIZED ENGINEER} \\[0.5cm]
+    \textbf{Chamber Registration No:} \rule{6cm}{0.4pt} \\[0.5cm]
+    \textbf{Signature \& Stamp:} \\[1cm]
+    \rule{8cm}{0.4pt}
+}
+
+\date{\today}
+
+% Document begins
+\begin{document}
+
+% Title page
+\maketitle
+
+% Internship Evaluation Form (Second Page)
+\thispagestyle{empty}
+\clearpage
+\begin{center}
+    {\Large\bfseries INTERNSHIP EVALUATION FORM}
+\end{center}
+\vspace{1cm}
+
+\begin{tabular}{|p{4cm}|p{8cm}|}
+\hline
+\rowcolor{lightgray}
+\textbf{Student Information} & \textbf{Details} \\
+\hline
+Student Name & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+Student ID & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+University & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+Department & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+Academic Year & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+\end{tabular}
+
+\vspace{1cm}
+
+\begin{tabular}{|p{4cm}|p{8cm}|}
+\hline
+\rowcolor{lightgray}
+\textbf{Company Information} & \textbf{Details} \\
+\hline
+Company Name & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+Department & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+Supervisor & \rule{7cm}{0.4pt} \\[0.3cm]
+\hline
+Internship Duration & From: \rule{3cm}{0.4pt} To: \rule{3cm}{0.4pt} \\[0.3cm]
+\hline
+\end{tabular}
+
+\vspace{1cm}
+
+\begin{center}
+\begin{tabular}{|p{2cm}|p{10cm}|}
+\hline
+\rowcolor{lightgray}
+\textbf{Photo} & \textbf{Evaluation} \\
+\hline
+& \\
+\rule{2cm}{3cm} & \textbf{Student Performance:} \\
+(Attach & \\
+Student & Excellent \(\square\) Good \(\square\) Average \(\square\) Below Average \(\square\) \\
+Photo) & \\
+& \textbf{Technical Skills:} \\
+& \\
+& Excellent \(\square\) Good \(\square\) Average \(\square\) Below Average \(\square\) \\
+& \\
+& \textbf{Communication Skills:} \\
+& \\
+& Excellent \(\square\) Good \(\square\) Average \(\square\) Below Average \(\square\) \\
+& \\
+& \textbf{Additional Comments:} \\
+& \\
+& \rule{9cm}{0.4pt} \\[0.2cm]
+& \rule{9cm}{0.4pt} \\[0.2cm]
+& \rule{9cm}{0.4pt} \\[0.2cm]
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{1cm}
+
+\begin{center}
+\textbf{AUTHORIZED ENGINEER APPROVAL} \\[0.5cm]
+\textbf{Name:} \rule{6cm}{0.4pt} \\[0.5cm]
+\textbf{Chamber Registration No:} \rule{4cm}{0.4pt} \\[0.5cm]
+\textbf{Date:} \rule{3cm}{0.4pt} \\[1cm]
+\textbf{Signature \& Stamp:} \\[1cm]
+\rule{8cm}{0.4pt}
+\end{center}
+
+% Copyright and information page
+\thispagestyle{empty}
+\vfill
+\begin{center}
+    \begin{tikzpicture}
+        \fill[lightgray] (0,0) rectangle (14cm, 6cm);
+        \node[anchor=center] at (8cm, 3cm) {
+            \begin{tabular}{c}
+                {\Large\bfseries IMPORTANT NOTICE} \\[1cm]
+                This diary documents daily internship activities \\
+                and serves as an official record of work completed. \\[0.5cm]
+                Each entry must be approved by the designated supervisor \\
+                and maintained according to company standards. \\[1cm]
+                {\footnotesize Note: This template can be duplicated as needed for extended internships.}
+            \end{tabular}
+        };
+    \end{tikzpicture}
+\end{center}
+\vfill
+
+\cleardoublepage
+
+% Table of contents
+\tableofcontents
+
+\cleardoublepage
+
+% Preface
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+
+This internship diary serves as a comprehensive record of daily activities, learning experiences, and professional development during the internship period. Each entry includes:
+
+\begin{itemize}
+    \item \textbf{Weather conditions} - Environmental context for the work day
+    \item \textbf{Work content} - Detailed description of tasks and activities performed
+    \item \textbf{Skills learned} - New competencies and knowledge acquired
+    \item \textbf{Challenges faced} - Obstacles encountered and problem-solving approaches
+    \item \textbf{Supervisor approval} - Official verification of completed work
+    \item \textbf{Additional notes} - Reflections, observations, and future planning
+\end{itemize}
+
+The diary is structured to provide both immediate documentation and long-term reference value for career development and academic assessment.
+
+\vfill
+
+\begin{center}
+    \textit{``The expert in anything was once a beginner.''} \\
+    \textbf{— Helen Hayes}
+\end{center}
+
+\cleardoublepage
+
+% Daily entries section
+\part{Daily Entries}
+
+% Automatically include daily entries
+% The following commands will include 1.tex, 2.tex, etc.
+% Add more \dayentry commands as needed for additional days
+
+\dayentry{1}{Company Orientation}{Monday, August 25, 2025}
+\dayentry{2}{Quantity Surveying and Cost Estimation for Construction Projects}{Tuesday, August 26, 2025}
+\dayentry{3}{Project Quantity Calculations and Professional Relationship Building}{Wednesday, August 27, 2025}
+% Add more entries here: \dayentry{4}{Subject}{Date}, etc.
+
+\cleardoublepage
+
+% Summary and reflection section
+\chapter*{Internship Summary}
+\addcontentsline{toc}{chapter}{Internship Summary}
+
+\section*{Overall Experience}
+\addcontentsline{toc}{section}{Overall Experience}
+
+This internship provided comprehensive exposure to construction engineering principles and practices. Through hands-on experience with quantity surveying, cost estimation, and project analysis, I developed a deeper understanding of the construction industry's technical and economic aspects.
+
+\section*{Key Achievements}
+\addcontentsline{toc}{section}{Key Achievements}
+
+\begin{itemize}
+    \item Successfully completed quantity surveying calculations for the Hatay Solid Waste Storage Facility workshop building project
+    \item Gained proficiency in technical drawing interpretation and material quantity calculations
+    \item Developed understanding of construction cost estimation and progress payment processes
+\end{itemize}
+
+\section*{Skills Development}
+\addcontentsline{toc}{section}{Skills Development}
+
+\begin{tabular}{|p{0.3\textwidth}|p{0.3\textwidth}|p{0.3\textwidth}|}
+\hline
+\rowcolor{lightgray}
+\textbf{Technical Skills} & \textbf{Soft Skills} & \textbf{Industry Knowledge} \\
+\hline
+Quantity Surveying & Professional Communication & Construction Processes \\
+Cost Estimation & Team Collaboration & Material Classification \\
+Technical Drawing Reading & Problem Solving & Project Management \\
+\hline
+\end{tabular}
+
+\section*{Future Goals}
+\addcontentsline{toc}{section}{Future Goals}
+
+Continue developing expertise in construction project management and cost estimation. Pursue advanced training in computer-aided quantity surveying tools and gain experience in large-scale infrastructure projects.
+
+\cleardoublepage
+
+% Appendices
+\appendix
+
+\chapter{Templates and Forms}
+\section{Daily Entry Template}
+This section contains blank templates that can be copied for future use.
+
+\section{Evaluation Criteria}
+Standard evaluation metrics and rubrics used during the internship.
+
+\chapter{Resources and References}
+\section{Useful Links}
+\begin{itemize}
+    \item Company website: \url{[TO BE FILLED]}
+    \item Department resources: \url{[TO BE FILLED]}
+    \item Learning materials: \url{[TO BE FILLED]}
+\end{itemize}
+
+\section{Contact Information}
+\begin{tabular}{|l|l|l|}
+\hline
+\rowcolor{lightgray}
+\textbf{Name} & \textbf{Position} & \textbf{Contact} \\
+\hline
+[Supervisor Name] & [Title] & [Email/Phone] \\
+\hline
+[HR Contact] & [Title] & [Email/Phone] \\
+\hline
+\end{tabular}
+
+\end{document}
